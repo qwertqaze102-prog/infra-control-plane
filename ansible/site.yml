@@ -1,0 +1,9 @@
+---
+- name: Bootstrap application hosts
+  hosts: app
+  become: true
+  roles:
+    - common
+    - ssh_hardening
+    - docker_host
+    - node_exporter

@@ -1,0 +1,4 @@
+common_packages: [curl, ca-certificates, htop, vim, git, ufw, fail2ban]
+ssh_port: 22
+docker_users: [deploy]
+node_exporter_version: "1.8.2"

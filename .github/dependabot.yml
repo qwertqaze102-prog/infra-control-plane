@@ -1,0 +1,14 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: terraform
+    directory: /terraform/envs/dev
+    schedule:
+      interval: monthly
+  - package-ecosystem: terraform
+    directory: /terraform/envs/prod
+    schedule:
+      interval: monthly

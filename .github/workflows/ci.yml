@@ -13,13 +13,18 @@ jobs:
       - uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: '1.9.8'
+      - name: Install tflint
+        run: |
+          curl -fsSL https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_linux_amd64.zip -o /tmp/tflint.zip
+          sudo unzip -o /tmp/tflint.zip -d /usr/local/bin
+          tflint --version
       - name: Terraform format check
         run: terraform fmt -check -recursive terraform
-      - name: Validate dev and prod environments
+      - name: Validate and lint dev and prod environments
         run: |
           for env in dev prod; do
-            echo "=== terraform validate: $env ==="
-            (cd "terraform/envs/$env" && terraform init -backend=false -input=false && terraform validate)
+            echo "=== terraform validate + tflint: $env ==="
+            (cd "terraform/envs/$env" && terraform init -backend=false -input=false && terraform validate && tflint --recursive)
           done
 
   ansible:

@@ -36,6 +36,14 @@ jobs:
           python-version: '3.12'
       - name: Install ansible-core
         run: pip install ansible-core pyyaml
+      - name: Validate Ansible YAML syntax
+        run: |
+          python -c "
+          import pathlib, yaml
+          for p in sorted(pathlib.Path('ansible').rglob('*.yml')):
+              yaml.safe_load(p.read_text(encoding='utf-8'))
+              print('YAML OK:', p)
+          "
       - name: Syntax check playbook
         working-directory: ansible
         run: ansible-playbook -i inventories/dev.ini site.yml --syntax-check

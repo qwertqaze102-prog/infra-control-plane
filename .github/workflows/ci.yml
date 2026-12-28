@@ -1,0 +1,36 @@
+name: ci
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: '1.9.8'
+      - name: Terraform format check
+        run: terraform fmt -check -recursive terraform
+      - name: Validate dev and prod environments
+        run: |
+          for env in dev prod; do
+            echo "=== terraform validate: $env ==="
+            (cd "terraform/envs/$env" && terraform init -backend=false -input=false && terraform validate)
+          done
+
+  ansible:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install ansible-core
+        run: pip install ansible-core pyyaml
+      - name: Syntax check playbook
+        working-directory: ansible
+        run: ansible-playbook -i inventories/dev.ini site.yml --syntax-check
